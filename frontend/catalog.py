@@ -94,7 +94,9 @@ def _badge_color(etiqueta: str) -> str:
     return C.BLUE
 
 
-def _product_card(p: dict, col=None) -> ft.Control:
+def _product_card(p: dict, agregar, col=None) -> ft.Control:
+    boton = W.blue_button("Agregar al carrito", height=38)
+    boton.on_click = lambda e: agregar(e.page, p["id"])
     image = ft.Container(
         content=ft.Image(
             src=p["imagen"],
@@ -146,7 +148,7 @@ def _product_card(p: dict, col=None) -> ft.Control:
                         font_family=C.FONT_BODY, max_lines=1,
                         overflow=ft.TextOverflow.ELLIPSIS),
                 price_row,
-                W.blue_button("Agregar al carrito", height=38),
+                boton,
             ],
             spacing=8,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
@@ -159,7 +161,7 @@ def _product_card(p: dict, col=None) -> ft.Control:
     )
 
 
-def build_products() -> ft.Control:
+def build_products(agregar) -> ft.Control:
     async def show_all(event):
         await event.page.scroll_to(scroll_key=ALL_PRODUCTS_KEY)
 
@@ -183,7 +185,7 @@ def build_products() -> ft.Control:
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
     )
     grid = ft.ResponsiveRow(
-        [_product_card(p) for p in Cat.PRODUCTOS_DESTACADOS], spacing=12, run_spacing=12
+        [_product_card(p, agregar) for p in Cat.PRODUCTOS_DESTACADOS], spacing=12, run_spacing=12
     )
     return ft.Column(
         [header, grid],
@@ -192,12 +194,12 @@ def build_products() -> ft.Control:
     )
 
 
-def build_all_products() -> ft.Control:
+def build_all_products(agregar) -> ft.Control:
     title = ft.Text("Todos los productos", size=22, weight=ft.FontWeight.BOLD,
                     color=C.TEXT, font_family=C.FONT_TITLE)
     if Cat.CATALOGO_PRODUCTOS:
         body = ft.ResponsiveRow(
-            [_product_card(p, ALL_PRODUCTS_COL) for p in Cat.CATALOGO_PRODUCTOS],
+            [_product_card(p, agregar, ALL_PRODUCTS_COL) for p in Cat.CATALOGO_PRODUCTOS],
             spacing=12,
             run_spacing=12,
         )

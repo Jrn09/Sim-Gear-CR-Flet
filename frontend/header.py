@@ -1,4 +1,4 @@
-"""Encabezado superior y barra de navegación de SIMGEAR CR (solo visual)."""
+"""Encabezado superior y barra de navegación de SIMGEAR CR."""
 
 import flet as ft
 
@@ -68,16 +68,16 @@ def _account() -> ft.Control:
     )
 
 
-def _cart() -> ft.Control:
+def _cart(contador, mostrar) -> ft.Control:
     counter = ft.Container(
-        content=ft.Text("3", size=11, weight=ft.FontWeight.BOLD, color=C.TEXT),
-        width=18,
+        content=contador,
+        padding=ft.Padding.symmetric(horizontal=6),
         height=18,
         bgcolor=C.RED,
         border_radius=9,
         alignment=ft.Alignment.CENTER,
     )
-    return ft.Row(
+    fila = ft.Row(
         [
             ft.Icon(ft.Icons.SHOPPING_CART, color=C.TEXT, size=24),
             ft.Text("Carrito", size=13, color=C.TEXT, font_family=C.FONT_BODY),
@@ -86,13 +86,14 @@ def _cart() -> ft.Control:
         spacing=6,
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
     )
+    return ft.Container(content=fila, on_click=lambda e: mostrar(e.page))
 
 
-def build_header() -> ft.Control:
+def build_header(contador, mostrar) -> ft.Control:
     left = ft.Container(content=_logo(), col={"sm": 6, "md": 3, "lg": 3})
     center = ft.Container(content=_search(), col={"sm": 12, "md": 6, "lg": 6})
     right = ft.Container(
-        content=ft.Row([_account(), _cart()], spacing=20),
+        content=ft.Row([_account(), _cart(contador, mostrar)], spacing=20),
         col={"sm": 6, "md": 3, "lg": 3},
     )
     body = ft.ResponsiveRow(

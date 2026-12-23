@@ -4,12 +4,14 @@ import flet as ft
 
 from . import config as C
 from . import header, banner, categories, catalog, sidebars, footer
+from .carrito import crear_carrito
 
 
 def assemble() -> ft.Control:
     """Devuelve la raíz visual completa de la tienda."""
+    contador, mostrar, agregar = crear_carrito()
     catalog_row = ft.ResponsiveRow(
-        [catalog.build_filters(), catalog.build_products(), sidebars.build_sidebars()],
+        [catalog.build_filters(), catalog.build_products(agregar), sidebars.build_sidebars()],
         spacing=12,
         run_spacing=12,
     )
@@ -19,12 +21,12 @@ def assemble() -> ft.Control:
     )
     return ft.Column(
         [
-            header.build_header(),
+            header.build_header(contador, mostrar),
             header.build_navbar(),
             banner.build_banner(),
             categories.build_categories(),
             catalog_section,
-            catalog.build_all_products(),
+            catalog.build_all_products(agregar),
             footer.build_footer(),
         ],
         spacing=0,
