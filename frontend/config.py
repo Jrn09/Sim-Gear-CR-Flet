@@ -47,21 +47,22 @@ CARD_PAD = 14         # Padding interior de tarjetas
 # RUTAS DE IMÁGENES (relativas a la carpeta assets/)
 # ---------------------------------------------------------------------------
 IMG = {
-    "banner_car": "images/banner_car.jpg",
-    "banner_wheel": "images/banner_wheel.jpg",
-    "banner_pedals": "images/banner_pedals.jpg",
-    "cat_volantes": "images/cat_volantes.jpg",
-    "cat_pedales": "images/cat_pedales.jpg",
-    "cat_shifters": "images/cat_shifters.jpg",
-    "cat_cockpits": "images/cat_cockpits.jpg",
-    "cat_accesorios": "images/cat_accesorios.jpg",
-    "cat_ofertas": "images/cat_ofertas.jpg",
-    "prod_g923": "images/prod_g923.jpg",
-    "prod_fanatec": "images/prod_fanatec.jpg",
-    "prod_th8s": "images/prod_th8s_alt.jpg",
-    "prod_fgt": "images/cat_cockpits.jpg",
-    "side_headset": "images/side_headset.jpg",
-    "side_support": "images/side_support.jpg",
+    "banner_car": "images/banners/banner_principal.webp",
+    "banner_wheel": "images/banners/banner_wheel.webp",
+    "banner_pedals": "images/banners/banner_pedals.webp",
+    "cat_volantes": "images/categories/cat_volantes.webp",
+    "cat_pedales": "images/categories/cat_pedales.webp",
+    "cat_shifters": "images/categories/cat_shifters.webp",
+    "cat_cockpits": "images/categories/cat_cockpits.webp",
+    "cat_accesorios": "images/categories/cat_accesorios.webp",
+    "cat_ofertas": "images/categories/cat_ofertas.webp",
+    "prod_g923": "images/products/logitech_g923.webp",
+    "prod_fanatec": "images/products/fanatec_csl_pedals.webp",
+    "prod_th8s": "images/products/thrustmaster_th8s.webp",
+    "prod_fgt": "images/products/next_level_racing_fgt.webp",
+    "prod_moza": "images/products/moza_r5.webp",
+    "side_headset": "images/banners/side_accesorios.webp",
+    "side_support": "images/banners/side_accesorios.webp",
 }
 
 # ---------------------------------------------------------------------------
@@ -87,41 +88,5 @@ CATEGORIES = [
 FILTER_CATEGORIES = ["Volantes", "Pedales", "Shifters", "Cockpits", "Accesorios"]
 FILTER_BRANDS = ["Logitech", "Fanatec", "Thrustmaster", "Moza", "Otros"]
 
-PRODUCTS = [
-    {
-        "name": "Logitech G923",
-        "desc": "Volante para Sim Racing",
-        "price": "$349.00",
-        "old": None,
-        "badge": "¡Nuevo!",
-        "badge_color": GREEN,
-        "img": IMG["prod_g923"],
-    },
-    {
-        "name": "Fanatec CSL Pedals",
-        "desc": "Pedales de alto rendimiento",
-        "price": "$249.00",
-        "old": "$299.00",
-        "badge": "Oferta",
-        "badge_color": RED,
-        "img": IMG["prod_fanatec"],
-    },
-    {
-        "name": "Thrustmaster TH8S",
-        "desc": "Shifter 8 velocidades",
-        "price": "$129.00",
-        "old": None,
-        "badge": "Más vendido",
-        "badge_color": BLUE,
-        "img": IMG["prod_th8s"],
-    },
-    {
-        "name": "Next Level Racing F-GT",
-        "desc": "Cockpit versátil",
-        "price": "$599.00",
-        "old": None,
-        "badge": "Nuevo",
-        "badge_color": GREEN,
-        "img": IMG["prod_fgt"],
-    },
-]
+# Los datos de productos ahora se gestionan en frontend/catalogo.py
+# (CATALOGO_PRODUCTOS). Esta sección se mantiene vacía intencionalmente.

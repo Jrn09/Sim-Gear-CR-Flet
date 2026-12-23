@@ -3,6 +3,7 @@
 import flet as ft
 
 from . import config as C
+from . import catalogo as Cat
 from . import widgets as W
 
 
@@ -53,7 +54,7 @@ def build_filters() -> ft.Control:
                     font_family=C.FONT_BODY),
             ft.Slider(min=0, max=1500, value=750, active_color=C.BLUE,
                       thumb_color=C.BLUE),
-            ft.Text("$0 – $1.500", size=13, color=C.TEXT_SEC,
+            ft.Text("₡0 – ₡1.000.000", size=13, color=C.TEXT_SEC,
                     font_family=C.FONT_BODY),
         ],
         spacing=6,
@@ -77,34 +78,55 @@ def build_filters() -> ft.Control:
     )
 
 
+def _badge_color(etiqueta: str) -> str:
+    """Devuelve el color de la etiqueta según su texto."""
+    if not etiqueta:
+        return C.BLUE
+    e = etiqueta.lower()
+    if "oferta" in e or "rebaja" in e:
+        return C.RED
+    if "nuevo" in e:
+        return C.GREEN
+    return C.BLUE
+
+
 def _product_card(p: dict) -> ft.Control:
     image = ft.Container(
-        content=ft.Image(src=p["img"], fit=ft.BoxFit.COVER, expand=True),
+        content=ft.Image(
+            src=p["imagen"],
+            fit=ft.BoxFit.CONTAIN,
+            expand=True,
+            error_content=ft.Icon(
+                ft.Icons.BROKEN_IMAGE, color=C.TEXT_DIS, size=40,
+            ),
+        ),
         height=120,
         border_radius=C.RADIUS_SM,
         clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
     )
     tag = ft.Container(
-        content=W.badge(p["badge"], p["badge_color"]),
+        content=W.badge(p["etiqueta"] or "", _badge_color(p["etiqueta"])),
         top=8,
         left=8,
     )
+    price_text = f"₡{p['precio']:,.0f}".replace(",", ".")
+    old_text = f"₡{p['precio_anterior']:,.0f}".replace(",", ".") if p["precio_anterior"] else None
     price_row = ft.Row(
         [
-            ft.Text(p["price"], size=16, weight=ft.FontWeight.BOLD, color=C.BLUE,
+            ft.Text(price_text, size=16, weight=ft.FontWeight.BOLD, color=C.BLUE,
                     font_family=C.FONT_BODY),
         ]
         + (
             [
                 ft.Text(
-                    p["old"],
+                    old_text,
                     size=13,
                     color=C.TEXT_DIS,
                     font_family=C.FONT_BODY,
                     style=ft.TextStyle(decoration=ft.TextDecoration.LINE_THROUGH),
                 )
             ]
-            if p["old"]
+            if old_text
             else []
         ),
         spacing=8,
@@ -113,10 +135,10 @@ def _product_card(p: dict) -> ft.Control:
         content=ft.Column(
             [
                 ft.Stack([image, tag]),
-                ft.Text(p["name"], size=15, weight=ft.FontWeight.BOLD,
+                ft.Text(p["nombre"], size=15, weight=ft.FontWeight.BOLD,
                         color=C.TEXT, font_family=C.FONT_BODY, max_lines=1,
                         overflow=ft.TextOverflow.ELLIPSIS),
-                ft.Text(p["desc"], size=12, color=C.TEXT_SEC,
+                ft.Text(p["descripcion"], size=12, color=C.TEXT_SEC,
                         font_family=C.FONT_BODY, max_lines=1,
                         overflow=ft.TextOverflow.ELLIPSIS),
                 price_row,
@@ -151,7 +173,7 @@ def build_products() -> ft.Control:
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
     )
     grid = ft.ResponsiveRow(
-        [_product_card(p) for p in C.PRODUCTS], spacing=12, run_spacing=12
+        [_product_card(p) for p in Cat.PRODUCTOS_DESTACADOS], spacing=12, run_spacing=12
     )
     return ft.Column(
         [header, grid],
