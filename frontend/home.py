@@ -24,6 +24,7 @@ def assemble() -> ft.Control:
             banner.build_banner(),
             categories.build_categories(),
             catalog_section,
+            catalog.build_all_products(),
             footer.build_footer(),
         ],
         spacing=0,

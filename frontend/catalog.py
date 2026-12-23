@@ -1,10 +1,14 @@
-"""Panel de filtros y catálogo de productos destacados (solo visual)."""
+"""Panel de filtros, productos destacados y catálogo completo."""
 
 import flet as ft
 
 from . import config as C
 from . import catalogo as Cat
 from . import widgets as W
+
+
+ALL_PRODUCTS_KEY = ft.ScrollKey("todos-los-productos")
+ALL_PRODUCTS_COL = {"xs": 12, "sm": 6, "md": 4, "lg": 3, "xl": 2.4}
 
 
 def _check_row(label: str) -> ft.Control:
@@ -90,7 +94,7 @@ def _badge_color(etiqueta: str) -> str:
     return C.BLUE
 
 
-def _product_card(p: dict) -> ft.Control:
+def _product_card(p: dict, col=None) -> ft.Control:
     image = ft.Container(
         content=ft.Image(
             src=p["imagen"],
@@ -151,11 +155,14 @@ def _product_card(p: dict) -> ft.Control:
         border=ft.Border.all(1, C.BORDER),
         border_radius=C.RADIUS,
         padding=C.CARD_PAD,
-        col={"sm": 12, "md": 6, "lg": 3},
+        col=col or {"sm": 12, "md": 6, "lg": 3},
     )
 
 
 def build_products() -> ft.Control:
+    async def show_all(event):
+        await event.page.scroll_to(scroll_key=ALL_PRODUCTS_KEY)
+
     header = ft.Row(
         [
             ft.Row(
@@ -167,7 +174,10 @@ def build_products() -> ft.Control:
                 ],
                 spacing=6,
             ),
-            ft.Text("Ver todos →", size=13, color=C.BLUE, font_family=C.FONT_BODY),
+            ft.Container(
+                content=ft.Text("Ver todos →", size=13, color=C.BLUE, font_family=C.FONT_BODY),
+                on_click=show_all,
+            ),
         ],
         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -179,4 +189,24 @@ def build_products() -> ft.Control:
         [header, grid],
         spacing=14,
         col={"sm": 12, "md": 9, "lg": 7},
+    )
+
+
+def build_all_products() -> ft.Control:
+    title = ft.Text("Todos los productos", size=22, weight=ft.FontWeight.BOLD,
+                    color=C.TEXT, font_family=C.FONT_TITLE)
+    if Cat.CATALOGO_PRODUCTOS:
+        body = ft.ResponsiveRow(
+            [_product_card(p, ALL_PRODUCTS_COL) for p in Cat.CATALOGO_PRODUCTOS],
+            spacing=12,
+            run_spacing=12,
+        )
+    else:
+        body = ft.Text("No hay productos disponibles.", color=C.TEXT_SEC,
+                       font_family=C.FONT_BODY)
+
+    return ft.Container(
+        key=ALL_PRODUCTS_KEY,
+        content=ft.Column([title, body], spacing=14),
+        padding=ft.Padding.symmetric(horizontal=24, vertical=16),
     )

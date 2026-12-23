@@ -31,7 +31,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": "¡Nuevo!",
         "destacado": True,
-        "imagen": "images/products/logitech_g923.webp",
+        "imagen": "images/products/logitech_g923_transparente.png",
     },
     {
         "id": 2,
@@ -43,7 +43,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": 17,
         "etiqueta": "Oferta",
         "destacado": True,
-        "imagen": "images/products/fanatec_csl_pedals.webp",
+        "imagen": "images/products/fanatec_csl_pedals_transparente.png",
     },
     {
         "id": 3,
@@ -55,7 +55,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": "Más vendido",
         "destacado": True,
-        "imagen": "images/products/thrustmaster_th8s.webp",
+        "imagen": "images/products/thrustmaster_th8s_transparente.png",
     },
     {
         "id": 4,
@@ -67,7 +67,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": "Nuevo",
         "destacado": True,
-        "imagen": "images/products/next_level_racing_fgt.webp",
+        "imagen": "images/products/next_level_racing_fgt_transparente.png",
     },
     {
         "id": 5,
@@ -79,7 +79,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": "Popular",
         "destacado": True,
-        "imagen": "images/products/moza_r5.webp",
+        "imagen": "images/products/moza_r5_transparente.png",
     },
     {
         "id": 6,
@@ -91,7 +91,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": "Oferta",
         "destacado": False,
-        "imagen": "images/prod_pedales_heusinkveld.svg",
+        "imagen": "images/products/heusinkveld_sprint.webp",
     },
     {
         "id": 7,
@@ -103,7 +103,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": None,
         "destacado": False,
-        "imagen": "images/prod_shifter_th8a.svg",
+        "imagen": "images/products/thrustmaster_th8a.webp",
     },
     {
         "id": 8,
@@ -115,7 +115,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": "Premium",
         "destacado": False,
-        "imagen": "images/prod_cockpit_simlab.svg",
+        "imagen": "images/products/sim_lab_gt1_evo_transparente.png",
     },
     {
         "id": 9,
@@ -127,7 +127,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": None,
         "destacado": False,
-        "imagen": "images/prod_volante_logitech.svg",
+        "imagen": "images/products/logitech_g_pro.webp",
     },
     {
         "id": 10,
@@ -139,7 +139,7 @@ CATALOGO_PRODUCTOS = [
         "descuento": None,
         "etiqueta": None,
         "destacado": False,
-        "imagen": "images/prod_monitor_samsung.svg",
+        "imagen": "images/products/samsung_odyssey_g5.webp",
     },
 ]
 
