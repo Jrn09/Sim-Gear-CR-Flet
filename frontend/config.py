@@ -85,8 +85,5 @@ CATEGORIES = [
     ("Ofertas", IMG["cat_ofertas"]),
 ]
 
-FILTER_CATEGORIES = ["Volantes", "Pedales", "Shifters", "Cockpits", "Accesorios"]
-FILTER_BRANDS = ["Logitech", "Fanatec", "Thrustmaster", "Moza", "Otros"]
-
 # Los datos de productos ahora se gestionan en frontend/catalogo.py
 # (CATALOGO_PRODUCTOS). Esta sección se mantiene vacía intencionalmente.

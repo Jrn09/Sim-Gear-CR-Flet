@@ -2,6 +2,8 @@
 
 import flet as ft
 
+from backend import filtros
+
 from . import config as C
 from . import catalogo as Cat
 from . import widgets as W
@@ -11,32 +13,52 @@ ALL_PRODUCTS_KEY = ft.ScrollKey("todos-los-productos")
 ALL_PRODUCTS_COL = {"xs": 12, "sm": 6, "md": 4, "lg": 3, "xl": 2.4}
 
 
-def _check_row(label: str) -> ft.Control:
-    return ft.Row(
-        [
-            ft.Container(
-                width=15,
-                height=15,
-                border=ft.Border.all(1, C.BORDER),
-                border_radius=3,
-            ),
-            ft.Text(label, size=13, color=C.TEXT_SEC, font_family=C.FONT_BODY),
-        ],
-        spacing=8,
-        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-    )
+def _casillas(opciones, actualizar):
+    return [
+        ft.Checkbox(
+            label=nombre, value=False, height=20,
+            label_style=ft.TextStyle(size=13, color=C.TEXT_SEC, font_family=C.FONT_BODY),
+            active_color=C.BLUE, check_color=C.TEXT,
+            visual_density=ft.VisualDensity.COMPACT,
+            on_change=lambda e: actualizar(),
+        )
+        for nombre in opciones
+    ]
 
 
 def _filter_group(title: str, items: list) -> ft.Control:
     return ft.Column(
         [ft.Text(title, size=14, weight=ft.FontWeight.BOLD, color=C.TEXT,
                  font_family=C.FONT_BODY)]
-        + [_check_row(i) for i in items],
+        + items,
         spacing=8,
     )
 
 
-def build_filters() -> ft.Control:
+def build_filters(buscador, actualizar):
+    categorias = _casillas(filtros.CATEGORIAS, actualizar)
+    marcas = _casillas(filtros.OPCIONES_MARCA, actualizar)
+    rango = ft.Text(size=13, color=C.TEXT_SEC, font_family=C.FONT_BODY)
+    limite = ft.Slider(min=0, max=filtros.PRECIO_MAXIMO, value=filtros.PRECIO_MAXIMO,
+                       active_color=C.BLUE, thumb_color=C.BLUE,
+                       on_change=lambda e: actualizar())
+
+    def criterios():
+        maximo = round(limite.value)
+        rango.value = f"₡0 – ₡{maximo:,}".replace(",", ".")
+        return (
+            [c.label for c in categorias if c.value],
+            [c.label for c in marcas if c.value],
+            maximo,
+        )
+
+    def reiniciar(e):
+        for casilla in categorias + marcas:
+            casilla.value = False
+        limite.value = filtros.PRECIO_MAXIMO
+        buscador.value = ""
+        actualizar()
+
     header = ft.Row(
         [
             ft.Row(
@@ -47,7 +69,10 @@ def build_filters() -> ft.Control:
                 ],
                 spacing=6,
             ),
-            ft.Text("Reiniciar", size=12, color=C.BLUE, font_family=C.FONT_BODY),
+            ft.Container(
+                content=ft.Text("Reiniciar", size=12, color=C.BLUE, font_family=C.FONT_BODY),
+                on_click=reiniciar,
+            ),
         ],
         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -56,23 +81,21 @@ def build_filters() -> ft.Control:
         [
             ft.Text("Precio", size=14, weight=ft.FontWeight.BOLD, color=C.TEXT,
                     font_family=C.FONT_BODY),
-            ft.Slider(min=0, max=1500, value=750, active_color=C.BLUE,
-                      thumb_color=C.BLUE),
-            ft.Text("₡0 – ₡1.000.000", size=13, color=C.TEXT_SEC,
-                    font_family=C.FONT_BODY),
+            limite,
+            rango,
         ],
         spacing=6,
     )
     body = ft.Column(
         [
             header,
-            _filter_group("Categoría", C.FILTER_CATEGORIES),
-            _filter_group("Marca", C.FILTER_BRANDS),
+            _filter_group("Categoría", categorias),
+            _filter_group("Marca", marcas),
             price,
         ],
         spacing=16,
     )
-    return ft.Container(
+    panel = ft.Container(
         content=body,
         bgcolor=C.PANEL_BG,
         border=ft.Border.all(1, C.BORDER),
@@ -80,6 +103,8 @@ def build_filters() -> ft.Control:
         padding=C.CARD_PAD,
         col={"sm": 12, "md": 3, "lg": 2},
     )
+    criterios()
+    return panel, criterios
 
 
 def _badge_color(etiqueta: str) -> str:
@@ -194,21 +219,33 @@ def build_products(agregar) -> ft.Control:
     )
 
 
-def build_all_products(agregar) -> ft.Control:
+def build_all_products(agregar):
+    """Devuelve la sección y la función que filtra sus tarjetas."""
     title = ft.Text("Todos los productos", size=22, weight=ft.FontWeight.BOLD,
                     color=C.TEXT, font_family=C.FONT_TITLE)
-    if Cat.CATALOGO_PRODUCTOS:
-        body = ft.ResponsiveRow(
-            [_product_card(p, agregar, ALL_PRODUCTS_COL) for p in Cat.CATALOGO_PRODUCTOS],
-            spacing=12,
-            run_spacing=12,
-        )
-    else:
-        body = ft.Text("No hay productos disponibles.", color=C.TEXT_SEC,
-                       font_family=C.FONT_BODY)
-
-    return ft.Container(
+    tarjetas = {
+        p["id"]: _product_card(p, agregar, ALL_PRODUCTS_COL)
+        for p in Cat.CATALOGO_PRODUCTOS
+    }
+    grid = ft.ResponsiveRow(spacing=12, run_spacing=12)
+    mensaje = ft.Text("No se encontraron productos", color=C.TEXT_SEC,
+                      font_family=C.FONT_BODY)
+    seccion = ft.Container(
         key=ALL_PRODUCTS_KEY,
-        content=ft.Column([title, body], spacing=14),
+        content=ft.Column([title, grid, mensaje], spacing=14),
         padding=ft.Padding.symmetric(horizontal=24, vertical=16),
     )
+
+    def mostrar_resultados(termino, categorias=(), marcas=(), maximo=filtros.PRECIO_MAXIMO):
+        productos = filtros.filtrar_productos(
+            Cat.CATALOGO_PRODUCTOS, termino, categorias, marcas, maximo
+        )
+        activo = termino.strip() or categorias or marcas or maximo < filtros.PRECIO_MAXIMO
+        titulo = "Resultados de búsqueda" if activo else "Todos los productos"
+        title.value = f"{titulo} ({len(productos)})"
+        grid.controls = [tarjetas[p["id"]] for p in productos]
+        grid.visible = bool(productos)
+        mensaje.visible = not productos
+
+    mostrar_resultados("")
+    return seccion, mostrar_resultados

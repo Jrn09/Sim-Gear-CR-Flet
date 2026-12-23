@@ -38,10 +38,10 @@ def _logo() -> ft.Control:
     )
 
 
-def _search() -> ft.Control:
+def build_search(buscar) -> ft.TextField:
     return ft.TextField(
         hint_text="Buscar productos...",
-        read_only=True,
+        on_change=lambda e: buscar(),
         height=44,
         bgcolor=C.SEARCH_BG,
         border_radius=22,
@@ -89,9 +89,9 @@ def _cart(contador, mostrar) -> ft.Control:
     return ft.Container(content=fila, on_click=lambda e: mostrar(e.page))
 
 
-def build_header(contador, mostrar) -> ft.Control:
+def build_header(contador, mostrar, buscador) -> ft.Control:
     left = ft.Container(content=_logo(), col={"sm": 6, "md": 3, "lg": 3})
-    center = ft.Container(content=_search(), col={"sm": 12, "md": 6, "lg": 6})
+    center = ft.Container(content=buscador, col={"sm": 12, "md": 6, "lg": 6})
     right = ft.Container(
         content=ft.Row([_account(), _cart(contador, mostrar)], spacing=20),
         col={"sm": 6, "md": 3, "lg": 3},

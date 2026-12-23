@@ -10,8 +10,21 @@ from .carrito import crear_carrito
 def assemble() -> ft.Control:
     """Devuelve la raíz visual completa de la tienda."""
     contador, mostrar, agregar = crear_carrito()
+    seccion_productos, filtrar = catalog.build_all_products(agregar)
+
+    def actualizar():
+        termino = buscador.value or ""
+        filtrar(termino, *criterios())
+        destino = posicion_resultados if termino.strip() else posicion_catalogo
+        if pagina.controls[destino] is not seccion_productos:
+            pagina.controls.remove(seccion_productos)
+            pagina.controls.insert(destino, seccion_productos)
+        pagina.update()
+
+    buscador = header.build_search(actualizar)
+    panel, criterios = catalog.build_filters(buscador, actualizar)
     catalog_row = ft.ResponsiveRow(
-        [catalog.build_filters(), catalog.build_products(agregar), sidebars.build_sidebars()],
+        [panel, catalog.build_products(agregar), sidebars.build_sidebars()],
         spacing=12,
         run_spacing=12,
     )
@@ -19,19 +32,23 @@ def assemble() -> ft.Control:
         content=catalog_row,
         padding=ft.Padding.symmetric(horizontal=24, vertical=8),
     )
-    return ft.Column(
+
+    pagina = ft.Column(
         [
-            header.build_header(contador, mostrar),
+            header.build_header(contador, mostrar, buscador),
             header.build_navbar(),
             banner.build_banner(),
             categories.build_categories(),
             catalog_section,
-            catalog.build_all_products(agregar),
+            seccion_productos,
             footer.build_footer(),
         ],
         spacing=0,
         horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
     )
+    posicion_resultados = 2  # Después del encabezado y la navegación.
+    posicion_catalogo = pagina.controls.index(seccion_productos)
+    return pagina
 
 
 def build(page: ft.Page) -> None:
